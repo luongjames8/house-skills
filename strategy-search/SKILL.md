@@ -35,7 +35,14 @@ before you start.
 
 Do these in order. Each one ends with a file you can show. If a step cannot be done (no real
 trades, a backtester you may not edit), write which step and why, and carry that line in every
-report.
+report. With a backtester you may not edit, candidates are the settings it already has; list
+the ideas it cannot express for the owner.
+
+**If the judge check fails** (it reproduces under about 80% of real fills, or under about 80%
+of its fills were real), do not search yet. Fix the backtest if you may. If you may not, state
+the correction you will apply to every result (for example, scale fills to the measured fill
+rate), label every result "judge fails, corrected by ...", and tell the owner that only a live
+run can confirm anything found.
 
 1. **Check the judge.** Replay periods where real trades exist and compare the backtest's
    fills with the real ones: what share of real fills it reproduces, what share of its fills
@@ -70,7 +77,9 @@ report.
 **The kept set.** Keep up to 8 programs alive. A program stays if no other program beats it on
 every target number from step 2 at once (the target numbers, not the identity terms). So a
 program that is worse on money but best on one target number stays: it is a stepping stone, and
-the working strategy is often built on one. Over 8, drop the one furthest from the target. A
+the working strategy is often built on one. "Beats" means better by more than that number's
+own range; a tie keeps both. Distance from the target is the sum, over the target numbers, of
+the shortfall divided by the target. Over 8, drop the one furthest from the target. A
 child joins the kept set once it has run on at least two blocks. Record every program in one
 tree file: parent, the change, each target number, each term, blocks run on, status.
 
@@ -79,10 +88,12 @@ tree file: parent, the change, each target number, each term, blocks run on, sta
 **A generation is 8 children**, each one parent + one change, each with the term it should move
 and by how much written down before it runs:
 
-- 4 from the kept program nearest the target, aimed at its worst term;
+- 4 from the kept program nearest the target, aimed at its worst term (the most negative
+  identity term);
 - 2 from a different kept program;
 - 2 exploration slots: a setting never tried, or a 2×2 probe of two changes to catch changes
-  that only work together. A probe uses both slots: one child is "A and B together", the
+  that only work together. The "A and B together" child is the one child allowed two
+  changes; pick a pair where at most one has already run alone. A probe uses both slots: one child is "A and B together", the
   other is whichever of A or B has not been run alone; the parent is "neither".
 
 In the first generation only the baseline is kept, so all 8 come from it; aim them at the two
@@ -96,7 +107,11 @@ could detect: about 2.8 × (sd of the per-period paired difference) / √n, and 
 are correlated in time multiply by √((1+ρ)/(1−ρ)), ρ being the correlation between one period
 and the next.
 
-**The check before any claim.** A program is not reported as working until all of these are
+If that detectable effect is larger than the smallest gain worth having, the block cannot
+judge the child: run it on more blocks and pool them before dropping or keeping anything.
+
+**The check before any claim.** A "pass" means every item below is done and none contradicts
+the claim. A program is not reported as working until all of these are
 done on data it was not chosen on:
 
 - the term it was aimed at moved, in the predicted direction;
@@ -117,8 +132,10 @@ done on data it was not chosen on:
   which placement, how fast after arrival) and count how many REAL trades of that kind the
   backtest was checked against. A search moves toward wherever the backtest is most generous,
   so the winner usually sits on its least-checked corner. Under about 30 real examples, report
-  the result as "unverified against live for its own order type", and make the next step a
-  minimum-size live run of the strategy itself, replayed on the same periods.
+  the result as "not shown to work: unverified against live for its own order type", and
+  propose as the next step a minimum-size live run of the strategy itself, replayed on the
+  same periods. Define the kind before counting (entry type and the state it trades in) so
+  the count cannot be chosen to pass. A live run is real money and needs the owner's go.
 
 **After a pass.** The next generations for that program aim at volume: size, more instruments
 or states of the same kind, more price levels. Each again on unseen blocks.
