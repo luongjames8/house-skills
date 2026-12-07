@@ -112,7 +112,13 @@ done on data it was not chosen on:
 - every signal reads data as it was known at that moment: the received time, not the source's
   own timestamp, and the value published then, not a later revised or final one;
 - N, the number of programs tried so far, counting tests made before this search. The best of
-  N is biased upward.
+  N is biased upward;
+- judge coverage: name the kind of order or trade that carries the profit (which fill path,
+  which placement, how fast after arrival) and count how many REAL trades of that kind the
+  backtest was checked against. A search moves toward wherever the backtest is most generous,
+  so the winner usually sits on its least-checked corner. Under about 30 real examples, report
+  the result as "unverified against live for its own order type", and make the next step a
+  minimum-size live run of the strategy itself, replayed on the same periods.
 
 **After a pass.** The next generations for that program aim at volume: size, more instruments
 or states of the same kind, more price levels. Each again on unseen blocks.
